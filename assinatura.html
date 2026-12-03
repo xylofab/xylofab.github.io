@@ -23,10 +23,13 @@ ol { margin: 0; padding-left: 22px; } li { margin: 6px 0; }
 <body>
 <main>
 <h1>Assinatura de email da XyloFab</h1>
+<p style="margin:0;color:#3B4664">Em português e inglês. Muda o nome para fazer a da Any.</p>
 
 <div class="card row">
   <label>Nome<input id="nome" value="Tiago Febra" autocomplete="name"></label>
-  <label>Função (opcional)<input id="funcao" value="" placeholder="ex.: Oficina e máquinas"></label>
+  <label>Instagram (opcional)<input id="insta" value="" placeholder="ex.: xylofab"></label>
+  <label>Função em português<input id="funcao" value="Cofundador"></label>
+  <label>Função em inglês<input id="role" value="Co-founder"></label>
 </div>
 
 <div class="card">
@@ -56,23 +59,31 @@ ol { margin: 0; padding-left: 22px; } li { margin: 6px 0; }
 {
   const SITE = 'https://xylofab.github.io';
   const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const nome = document.getElementById('nome'), funcao = document.getElementById('funcao');
+  const nome = document.getElementById('nome'), funcao = document.getElementById('funcao'), role = document.getElementById('role'), insta = document.getElementById('insta');
   const caixa = document.getElementById('assinatura'), estado = document.getElementById('estado');
 
-  // Tabela com estilos na própria linha: é o que o Gmail e o Outlook aceitam. O GIF vem do site (endereço completo).
+  // Tabela com estilos na própria linha: é o que o Gmail e o Outlook aceitam. Imagens vêm do site (endereço completo).
   function html() {
-    const f = funcao.value.trim();
-    return '<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;color:#0A0F1F">' +
-      '<tr><td style="padding:0 14px 0 0;vertical-align:middle">' +
-      '<a href="' + SITE + '" style="text-decoration:none"><img src="' + SITE + '/assets/assinatura.gif" width="72" height="72" alt="XyloFab" style="display:block;border:0;width:72px;height:72px"></a></td>' +
-      '<td style="padding:0 0 0 14px;border-left:3px solid #FF5A1F;vertical-align:middle;font-size:14px;line-height:1.45">' +
-      '<b style="font-size:16px">' + esc(nome.value.trim() || 'XyloFab') + '</b>' + (f ? '<br><span style="color:#3B4664">' + esc(f) + '</span>' : '') +
-      '<br><b style="color:#FF5A1F">XYLOFAB</b> <span style="color:#3B4664">· Impressão 3D por medida</span>' +
-      '<br><a href="mailto:print.xylofab@gmail.com" style="color:#0A0F1F">print.xylofab@gmail.com</a> · <a href="' + SITE + '" style="color:#0A0F1F">xylofab.github.io</a>' +
-      '</td></tr></table>';
+    const f = funcao.value.trim(), r = role.value.trim(), ig = insta.value.trim().replace(/^@/, '').replace(/[^\w.]/g, '');
+    const grey = 'color:#5B6478', link = 'color:#0A0F1F;text-decoration:none';
+    const papel = [f, r].filter(Boolean).join(' · ');
+    return '<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;color:#0A0F1F;font-size:13px;line-height:1.5">' +
+      '<tr><td style="padding:2px 16px 0 0;vertical-align:top">' +
+      '<a href="' + SITE + '" style="text-decoration:none"><img src="' + SITE + '/assets/assinatura.gif" width="64" height="64" alt="XyloFab" style="display:block;border:0;width:64px;height:64px"></a></td>' +
+      '<td style="padding:0 0 0 16px;border-left:2px solid #FF5A1F;vertical-align:top">' +
+      '<span style="font-size:15px;font-weight:bold">' + esc(nome.value.trim() || 'XyloFab') + '</span>' +
+      (papel ? '<br><span style="' + grey + '">' + esc(papel) + ' · XyloFab</span>' : '') +
+      '<br><span style="' + grey + '">Impressão 3D por medida · Custom 3D printing</span>' +
+      '<br><img src="' + SITE + '/assets/bandeira-pt.png" width="16" height="11" alt="Portugal" style="border:0;width:16px;height:11px;vertical-align:-1px"> ' +
+      '<span style="' + grey + '">Feito em Portugal com <span style="color:#DA291C">&#10084;</span> · Made in Portugal with <span style="color:#DA291C">&#10084;</span></span>' +
+      '<br><span style="display:inline-block;margin-top:6px">' +
+      '<a href="' + SITE + '" style="' + link + ';font-weight:bold">xylofab.github.io</a>' +
+      ' <span style="color:#C3C7D0">|</span> <a href="mailto:print.xylofab@gmail.com" style="' + link + '">print.xylofab@gmail.com</a>' +
+      (ig ? ' <span style="color:#C3C7D0">|</span> <a href="https://instagram.com/' + ig + '" style="' + link + '">Instagram @' + esc(ig) + '</a>' : '') +
+      '</span></td></tr></table>';
   }
   const mostrar = () => { caixa.innerHTML = html(); estado.textContent = ''; };
-  nome.addEventListener('input', mostrar); funcao.addEventListener('input', mostrar);
+  [nome, funcao, role, insta].forEach((i) => i.addEventListener('input', mostrar));
   mostrar();
 
   document.getElementById('copiar').addEventListener('click', async () => {
