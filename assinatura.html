@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Assinatura de email · XyloFab</title>
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<style>
+body { margin: 0; background: #F4F2EE; color: #0A0F1F; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 720px; margin: 0 auto; padding: 32px 18px 60px; display: grid; gap: 22px; }
+h1 { margin: 0; font-size: 30px; line-height: 1.1; }
+.card { background: #fff; border-radius: 16px; padding: 22px; border: 2px solid #0A0F1F; }
+label { display: grid; gap: 4px; font-weight: 600; font-size: 14px; }
+input { font: inherit; font-size: 16px; padding: 10px 12px; border: 2px solid #0A0F1F; border-radius: 10px; }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+button { font: inherit; font-weight: 800; min-height: 48px; padding: 0 22px; border-radius: 999px; border: 2px solid #0A0F1F; background: #FF5A1F; color: #0A0F1F; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 3px solid #FF5A1F; outline-offset: 2px; }
+ol { margin: 0; padding-left: 22px; } li { margin: 6px 0; }
+.ok { font-weight: 700; color: #0E7A4B; min-height: 1.5em; }
+</style>
+</head>
+<body>
+<main>
+<h1>Assinatura de email da XyloFab</h1>
+
+<div class="card row">
+  <label>Nome<input id="nome" value="Tiago Febra" autocomplete="name"></label>
+  <label>Função (opcional)<input id="funcao" value="" placeholder="ex.: Oficina e máquinas"></label>
+</div>
+
+<div class="card">
+  <p style="margin:0 0 14px;font-size:14px;color:#3B4664">Assim fica no email:</p>
+  <div id="assinatura"></div>
+</div>
+
+<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+  <button type="button" id="copiar">Copiar assinatura</button>
+  <span class="ok" id="estado" aria-live="polite"></span>
+</div>
+
+<div class="card">
+  <b>Como pôr no Gmail (no computador)</b>
+  <ol>
+    <li>Carrega em <b>Copiar assinatura</b>.</li>
+    <li>No Gmail, abre a roda dentada ⚙ e depois <b>Ver todas as definições</b>.</li>
+    <li>No separador <b>Geral</b>, desce até <b>Assinatura</b> e carrega em <b>Criar nova</b>. Dá-lhe um nome, por exemplo XyloFab.</li>
+    <li>Clica na caixa grande e cola (Ctrl+V, ou ⌘+V no Mac).</li>
+    <li>Em <b>Predefinições de assinatura</b>, escolhe-a para emails novos e para respostas.</li>
+    <li>Desce até ao fundo e carrega em <b>Guardar alterações</b>.</li>
+  </ol>
+</div>
+</main>
+
+<script>
+{
+  const SITE = 'https://xylofab.github.io';
+  const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const nome = document.getElementById('nome'), funcao = document.getElementById('funcao');
+  const caixa = document.getElementById('assinatura'), estado = document.getElementById('estado');
+
+  // Tabela com estilos na própria linha: é o que o Gmail e o Outlook aceitam. O GIF vem do site (endereço completo).
+  function html() {
+    const f = funcao.value.trim();
+    return '<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;color:#0A0F1F">' +
+      '<tr><td style="padding:0 14px 0 0;vertical-align:middle">' +
+      '<a href="' + SITE + '" style="text-decoration:none"><img src="' + SITE + '/assets/assinatura.gif" width="72" height="72" alt="XyloFab" style="display:block;border:0;width:72px;height:72px"></a></td>' +
+      '<td style="padding:0 0 0 14px;border-left:3px solid #FF5A1F;vertical-align:middle;font-size:14px;line-height:1.45">' +
+      '<b style="font-size:16px">' + esc(nome.value.trim() || 'XyloFab') + '</b>' + (f ? '<br><span style="color:#3B4664">' + esc(f) + '</span>' : '') +
+      '<br><b style="color:#FF5A1F">XYLOFAB</b> <span style="color:#3B4664">· Impressão 3D por medida</span>' +
+      '<br><a href="mailto:print.xylofab@gmail.com" style="color:#0A0F1F">print.xylofab@gmail.com</a> · <a href="' + SITE + '" style="color:#0A0F1F">xylofab.github.io</a>' +
+      '</td></tr></table>';
+  }
+  const mostrar = () => { caixa.innerHTML = html(); estado.textContent = ''; };
+  nome.addEventListener('input', mostrar); funcao.addEventListener('input', mostrar);
+  mostrar();
+
+  document.getElementById('copiar').addEventListener('click', async () => {
+    try {
+      const h = html();
+      await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([h], { type: 'text/html' }), 'text/plain': new Blob([caixa.innerText], { type: 'text/plain' }) })]);
+    } catch (e) {
+      // browsers sem ClipboardItem: seleciona a assinatura e copia como texto formatado
+      const r = document.createRange(); r.selectNodeContents(caixa);
+      const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy'); s.removeAllRanges();
+    }
+    estado.textContent = 'Copiada. Agora cola no Gmail.';
+  });
+}
+</script>
+</body>
+</html>
