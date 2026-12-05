@@ -2,6 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.ts.net; media-src 'self' https://*.ts.net; connect-src 'self' https://*.ts.net; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Loja · XyloFab</title>
 <meta property="og:type" content="website">
@@ -130,7 +131,7 @@
     $('v-personal').hidden = !p.personal;
     $('v-personal').textContent = XF.L('Peça personalizada: não tem os 14 dias de devolução por arrependimento.', 'Personalised item: the 14-day change-of-mind return does not apply.');
     $('v-color-name').textContent = XF.f(col);
-    $('v-colors').innerHTML = XF.COLORS.map(function (c, i) { return '<button type="button" class="swatch" data-color="' + i + '" aria-pressed="' + (i === st.color) + '" aria-label="' + XF.f(c) + '" style="background:' + c.hex + '"></button>'; }).join('');
+    $('v-colors').innerHTML = XF.COLORS.map(function (c, i) { return '<button type="button" class="swatch" data-color="' + i + '" aria-pressed="' + (i === st.color) + '" aria-label="' + XF.esc(XF.f(c)) + '" style="background:' + c.hex + '"></button>'; }).join('');
     $('v-qty').textContent = st.qty;
     $('v-add').textContent = (XF.L('Adicionar ao carrinho · ', 'Add to cart · ')) + XF.euro(p.price * st.qty);
   }
