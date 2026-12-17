@@ -167,6 +167,14 @@
     var o = {}; Object.keys(obj.en).forEach(function (k) { o[k] = XF.tr(obj.en[k]); }); return o;
   };
   XF.product = function (id) { return XF.PRODUCTS.filter(function (p) { return p.id === id; })[0]; };
+  /* Enquadramento da foto, igual ao que defines na app: "x% y% size%" (size vazio = cover). */
+  XF.focusStyle = function (url, focus) {
+    var p = String(focus || '').trim().split(/\s+/);
+    var x = parseFloat(p[0]), y = parseFloat(p[1]), s = parseFloat(p[2]);
+    if (!isFinite(x)) x = 50;
+    if (!isFinite(y)) y = 50;
+    return "background-image:url('" + url + "');background-repeat:no-repeat;background-position:" + x + "% " + y + "%;background-size:" + (isFinite(s) && s ? s + '%' : 'cover');
+  };
   XF.art = function (kind, name) {
     if (kind && kind.indexOf('photo:') === 0) return '<img src="' + XF.esc(kind.slice(6)) + '" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">';
     var A = {
