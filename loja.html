@@ -106,7 +106,7 @@
     var f = favs();
     $('grid').innerHTML = list.map(function (p, i) {
       var t = XF.pt(p), fav = f.indexOf(p.id) >= 0;
-      return '<article class="prod" style="animation-delay:' + (i * 60) + 'ms"><div class="art" style="' + (p.photo ? XF.focusStyle(XF.API + p.photo, p.focus) : 'background:' + p.tile) + '"><span class="tag" style="position:absolute;top:14px;left:14px;z-index:1">' + XF.esc(t.tag) + '</span>' +
+      return '<article class="prod" data-view="' + p.id + '" style="animation-delay:' + (i * 60) + 'ms;cursor:pointer"><div class="art" style="' + (p.photo ? XF.focusStyle(XF.API + p.photo, p.focus) : 'background:' + p.tile) + '"><span class="tag" style="position:absolute;top:14px;left:14px;z-index:1">' + XF.esc(t.tag) + '</span>' +
         '<button type="button" class="fav" data-fav="' + p.id + '" aria-pressed="' + fav + '" aria-label="' + (fav ? (XF.L('Tirar dos favoritos', 'Remove from favourites')) : (XF.L('Juntar aos favoritos', 'Add to favourites'))) + '"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="' + (fav ? '#FF5A1F' : 'none') + '" stroke="#FF5A1F" stroke-width="2" stroke-linejoin="round"/></svg></button>' +
         (p.photo ? '' : '<div class="pic">' + XF.art(p.art) + '</div>') + '</div>' +
         '<div style="padding:20px;display:flex;flex-direction:column;gap:10px;flex:1"><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><h2 style="margin:0;font-size:19px;font-weight:800">' + XF.esc(t.name) + '</h2><span class="mono" style="font-weight:700;white-space:nowrap">' + XF.euro(p.price) + '</span></div>' +
@@ -120,7 +120,10 @@
     var p = XF.product(st.view), t = XF.pt(p), pt = XF.isPT(), col = XF.COLORS[st.color];
     var name = ($('v-custom').value || '').trim().toUpperCase() || 'NOME';
     if (p.photo && !p.personal) {
-      $('v-art').style.cssText = 'flex: 1 1 320px; min-height: 320px;' + XF.focusStyle(XF.API + p.photo, p.focus);
+      // No detalhe a foto cobre todo o lado (usa só o ponto de foco, não o zoom do thumbnail).
+      var fo = String(p.focus || '').trim().split(/\s+/), fx = parseFloat(fo[0]), fy = parseFloat(fo[1]);
+      if (!isFinite(fx)) fx = 50; if (!isFinite(fy)) fy = 50;
+      $('v-art').style.cssText = "flex: 1 1 320px; min-height: 320px; background-repeat:no-repeat;background-position:" + fx + "% " + fy + "%;background-size:cover;background-image:url('" + XF.API + p.photo + "')";
       $('v-art').innerHTML = '';
     } else {
       $('v-art').style.cssText = 'flex: 1 1 320px; min-height: 320px; display: flex; align-items: center; justify-content: center; background:' + p.tile;
@@ -147,8 +150,8 @@
     var c = e.target.closest('[data-cat]'); if (c) { st.cat = c.dataset.cat; render(); return; }
     var f = e.target.closest('[data-fav]');
     if (f) { var l = favs(), i = l.indexOf(f.dataset.fav); if (i >= 0) l.splice(i, 1); else l.push(f.dataset.fav); XF.save('xf-favs', l); XF.toast(i >= 0 ? (XF.L('Saiu dos favoritos.', 'Removed from favourites.')) : (XF.L('Guardado nos favoritos.', 'Saved to favourites.'))); render(); return; }
-    var v = e.target.closest('[data-view]'); if (v) { openView(v.dataset.view); return; }
     var q = e.target.closest('[data-quick]'); if (q) { XF.addToCart(q.dataset.quick); return; }
+    var v = e.target.closest('[data-view]'); if (v) { openView(v.dataset.view); return; }
     var sw = e.target.closest('[data-color]'); if (sw) { st.color = +sw.dataset.color; renderView(); return; }
     if (e.target === $('view')) closeView();
   });
