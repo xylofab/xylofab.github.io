@@ -198,7 +198,7 @@
 </div>
 <div style="overflow: hidden"><div data-from="right"><div class="rowA" id="revA"></div></div></div>
 <div style="overflow: hidden"><div data-from="left"><div class="rowB" id="revB"></div></div></div>
-<p class="small" style="margin: 0 auto; padding: 0 24px; text-align: center"><span data-lang="pt">Exemplos. Quando houver opiniões de clientes, aparecem aqui depois de aprovadas.</span><span data-lang="en" hidden>Examples. Real customer reviews will show here once approved.</span></p>
+<p class="small" style="margin: 0 auto; padding: 0 24px; text-align: center"><span data-lang="pt">As opiniões dos clientes aparecem aqui depois de aprovadas.</span><span data-lang="en" hidden>Customer reviews show here once approved.</span></p>
 </div>
 </section>
 
@@ -266,33 +266,30 @@
   }
   document.addEventListener('click', function (e) { var b = e.target.closest('[data-add]'); if (b) XF.addToCart(b.getAttribute('data-add')); });
 
-  /* opiniões de exemplo */
-  var REV = [
-    { pt: 'Pedi um porta-chaves com o nome do meu gato. Agora o gato tem mais estilo do que eu.', en: 'I ordered a keychain with my cat\'s name. Now the cat has more style than me.', who: 'A. R.', p: 'chaves', s: 5 },
-    { pt: 'Mandei um desenho num guardanapo. Chegou exatamente a peça que tinha na cabeça.', en: 'I sent a sketch on a napkin. I got exactly the part I had in my head.', who: 'M. C.', p: 'custom', s: 5 },
-    { pt: 'O vaso é pequeno. A planta acha-se enorme.', en: 'The planter is small. The plant thinks it is huge.', who: 'S. L.', p: 'vaso', s: 5 },
-    { pt: 'Vi a minha encomenda a ser impressa ao vivo. Fiquei a olhar como quem olha para o forno.', en: 'I watched my order being printed live. Like staring at the oven.', who: 'J. P.', p: 'suporte', s: 4 },
-    { pt: 'O marcador é tão bonito que agora leio mais. Ou finjo.', en: 'The bookmark is so pretty that I read more now. Or pretend to.', who: 'R. F.', p: 'marcador', s: 5 }
-  ];
+  /* opiniões reais da app (sem exemplos): só conta quando houver opiniões aprovadas */
   var REAL = null;
   function buildReviews() {
-    var label = REAL ? '' : XF.L('EXEMPLO', 'EXAMPLE');
+    var has = REAL && REAL.count > 0;
     var card = function (r) {
       var pp = XF.product(r.p);
       var prod = r.prodName || (r.p === 'custom' ? 'XyloFab Custom' : pp ? XF.pt(pp).name : '');
-      return '<figure class="review"><div style="display:flex;justify-content:space-between;align-items:center"><span aria-label="' + r.s + '/5" style="color:#FFB020;font-size:18px;letter-spacing:2px">' + '★★★★★'.slice(0, r.s) + '☆☆☆☆☆'.slice(0, 5 - r.s) + '</span>' + (label ? '<span class="mono" style="font-size:11px;font-weight:700;color:#0A0F1F;background:#C9D3E8;padding:4px 8px;border-radius:999px">' + label + '</span>' : '') + '</div>' +
+      return '<figure class="review"><div style="display:flex;justify-content:space-between;align-items:center"><span aria-label="' + r.s + '/5" style="color:#FFB020;font-size:18px;letter-spacing:2px">' + '★★★★★'.slice(0, r.s) + '☆☆☆☆☆'.slice(0, 5 - r.s) + '</span></div>' +
         '<blockquote style="margin:0;font-size:17px;line-height:1.45;font-weight:600">' + XF.esc(XF.f(r)) + '</blockquote><figcaption class="muted" style="font-size:14px"><strong style="color:#fff">' + XF.esc(r.who) + '</strong> · ' + XF.esc(prod) + '</figcaption>' + (r.reply ? '<p class="small" style="margin:0;border-left:3px solid #FF5A1F;padding-left:10px">XyloFab: ' + XF.esc(r.reply) + '</p>' : '') + '</figure>';
     };
-    var LIST = REAL ? REAL.list : REV;
-    var a = LIST.map(card).join(''), b = LIST.slice().reverse().map(card).join('');
-    $('revA').innerHTML = a + a; $('revB').innerHTML = b + b;
-    /* média geral: calculada das opiniões mostradas (na fase 2, das opiniões aprovadas da app) */
-    var avg = REAL ? REAL.average : REV.reduce(function (t, r) { return t + r.s; }, 0) / REV.length;
-    var full = Math.round(avg);
-    var num = new Intl.NumberFormat(XF.lang === 'pt' ? 'pt-PT' : XF.lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(avg);
-    $('rev-avg').innerHTML = '<span style="font-size:clamp(48px,7vw,72px);font-weight:900;line-height:1;letter-spacing:-.03em">' + num + '</span>' +
-      '<span style="display:flex;flex-direction:column;gap:6px"><span aria-label="' + num + '/5" style="color:#FFB020;font-size:22px;letter-spacing:3px">' + '★★★★★'.slice(0, full) + '☆☆☆☆☆'.slice(0, 5 - full) + '</span>' +
-      '<span class="muted" style="font-size:14px">' + XF.L('Média de ', 'Average of ') + (REAL ? REAL.count : REV.length) + ((REAL ? REAL.count : REV.length) === 1 ? XF.L(' opinião', ' review') : XF.L(' opiniões', ' reviews')) + (label ? ' · <span class="mono" style="font-weight:700">' + label + '</span>' : '') + '</span></span>';
+    if (has) {
+      var a = REAL.list.map(card).join(''), b = REAL.list.slice().reverse().map(card).join('');
+      $('revA').innerHTML = a + a; $('revB').innerHTML = b + b;
+      var avg = REAL.average, full = Math.round(avg);
+      var num = new Intl.NumberFormat(XF.lang === 'pt' ? 'pt-PT' : XF.lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(avg);
+      $('rev-avg').innerHTML = '<span style="font-size:clamp(48px,7vw,72px);font-weight:900;line-height:1;letter-spacing:-.03em">' + num + '</span>' +
+        '<span style="display:flex;flex-direction:column;gap:6px"><span aria-label="' + num + '/5" style="color:#FFB020;font-size:22px;letter-spacing:3px">' + '★★★★★'.slice(0, full) + '☆☆☆☆☆'.slice(0, 5 - full) + '</span>' +
+        '<span class="muted" style="font-size:14px">' + XF.L('Média de ', 'Average of ') + REAL.count + (REAL.count === 1 ? XF.L(' opinião', ' review') : XF.L(' opiniões', ' reviews')) + '</span></span>';
+    } else {
+      /* Ainda sem opiniões: 5 estrelas, sem média nem exemplos. */
+      $('revA').innerHTML = ''; $('revB').innerHTML = '';
+      $('rev-avg').innerHTML = '<span style="display:flex;flex-direction:column;gap:6px"><span aria-label="' + XF.L('Sem opiniões ainda', 'No reviews yet') + '" style="color:#FFB020;font-size:30px;letter-spacing:4px">★★★★★</span>' +
+        '<span class="muted" style="font-size:14px">' + XF.L('Ainda sem opiniões — sê o primeiro.', 'No reviews yet — be the first.') + '</span></span>';
+    }
   }
 
   /* lab */
